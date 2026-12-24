@@ -86,6 +86,30 @@ void main() {
     expect(waterOnly, isNotEmpty);
     expect(waterOnly.every((i) => i.category == SupplyCategory.water), isTrue);
 
+    final medicineOnly =
+        controller.filterItems(category: SupplyCategory.medicine);
+    expect(medicineOnly, isNotEmpty);
+    expect(
+      medicineOnly.every((i) => i.category == SupplyCategory.medicine),
+      isTrue,
+    );
+
+    final shelterOnly =
+        controller.filterItems(category: SupplyCategory.shelter);
+    expect(shelterOnly, isNotEmpty);
+    expect(
+      shelterOnly.every((i) => i.category == SupplyCategory.shelter),
+      isTrue,
+    );
+
+    final equipmentOnly =
+        controller.filterItems(category: SupplyCategory.equipment);
+    expect(equipmentOnly, isNotEmpty);
+    expect(
+      equipmentOnly.every((i) => i.category == SupplyCategory.equipment),
+      isTrue,
+    );
+
     final batterySearch = controller.filterItems(query: 'aa alkaline');
     expect(batterySearch.length, 1);
     expect(batterySearch.first.name, contains('Batteries'));

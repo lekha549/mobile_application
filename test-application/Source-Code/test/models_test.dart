@@ -99,6 +99,24 @@ void main() {
       expect(restored.notes, original.notes);
     });
 
+    test('SupplyCategory includes common emergency categories', () {
+      final labels = SupplyCategory.values.map((c) => c.label).toSet();
+      expect(
+        labels,
+        containsAll([
+          'Food',
+          'Water',
+          'Medicine',
+          'Hygiene',
+          'Shelter',
+          'Equipment',
+        ]),
+      );
+      expect(SupplyCategory.fromName('medicine'), SupplyCategory.medicine);
+      expect(SupplyCategory.fromName('shelter'), SupplyCategory.shelter);
+      expect(SupplyCategory.fromName('equipment'), SupplyCategory.equipment);
+    });
+
     test('InventoryLogEntry survives toJson/fromJson', () {
       final entry = InventoryLogEntry(
         id: 'log-1',

@@ -7,10 +7,13 @@ import '../core/utils/date_utils.dart';
 enum SupplyCategory {
   water('Water', Icons.water_drop_outlined),
   food('Food', Icons.restaurant_outlined),
+  medicine('Medicine', Icons.medication_outlined),
   firstAid('First Aid', Icons.medical_services_outlined),
+  hygiene('Hygiene', Icons.clean_hands_outlined),
+  shelter('Shelter', Icons.night_shelter_outlined),
+  equipment('Equipment', Icons.home_repair_service_outlined),
   powerLight('Power & Light', Icons.flashlight_on_outlined),
   tools('Tools', Icons.handyman_outlined),
-  hygiene('Hygiene', Icons.clean_hands_outlined),
   other('Other', Icons.category_outlined);
 
   const SupplyCategory(this.label, this.icon);

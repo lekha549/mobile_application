@@ -311,7 +311,7 @@ void main() {
     await tester.tap(find.text('Inventory'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Showing 8 of 8 supplies'), findsOneWidget);
+    expect(find.textContaining('Showing 11 of 11 supplies'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Sort supplies'));
     await tester.pumpAndSettle();
@@ -321,12 +321,12 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'aa alkaline');
     await tester.pumpAndSettle();
-    expect(find.textContaining('Showing 1 of 8 supplies'), findsOneWidget);
+    expect(find.textContaining('Showing 1 of 11 supplies'), findsOneWidget);
     expect(find.text('AA Alkaline Batteries'), findsOneWidget);
 
     await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Showing 8 of 8 supplies'), findsOneWidget);
+    expect(find.textContaining('Showing 11 of 11 supplies'), findsOneWidget);
   });
 
   testWidgets('adds a supply with name, category, qty, unit, storage, location, and notes',
@@ -340,6 +340,17 @@ void main() {
 
     await tester.tap(find.text('Add Supply'));
     await tester.pumpAndSettle();
+
+    for (final label in [
+      'Food',
+      'Water',
+      'Medicine',
+      'Hygiene',
+      'Shelter',
+      'Equipment',
+    ]) {
+      expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
+    }
 
     final formScrollable = find.descendant(
       of: find.byType(Form),
