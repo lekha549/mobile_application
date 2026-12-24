@@ -4,6 +4,7 @@ import '../data/stocka_controller.dart';
 import '../models/supply_item.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/settings_sheet.dart';
+import '../widgets/stock_movement_dialogs.dart';
 import '../widgets/supply_item_card.dart';
 import 'item_detail_screen.dart';
 import 'item_form_screen.dart';
@@ -407,9 +408,40 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               );
                             },
                             onDecrement: () =>
-                                widget.controller.adjustQuantity(item.id, -1),
+                                widget.controller.useStock(item.id, 1),
                             onIncrement: () =>
-                                widget.controller.adjustQuantity(item.id, 1),
+                                widget.controller.receiveStock(item.id, 1),
+                            onAction: (action) {
+                              switch (action) {
+                                case SupplyCardAction.edit:
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ItemFormScreen(
+                                        controller: widget.controller,
+                                        existingItem: item,
+                                      ),
+                                    ),
+                                  );
+                                case SupplyCardAction.receive:
+                                  StockMovementDialogs.showReceive(
+                                    context,
+                                    widget.controller,
+                                    item,
+                                  );
+                                case SupplyCardAction.use:
+                                  StockMovementDialogs.showUse(
+                                    context,
+                                    widget.controller,
+                                    item,
+                                  );
+                                case SupplyCardAction.move:
+                                  StockMovementDialogs.showMove(
+                                    context,
+                                    widget.controller,
+                                    item,
+                                  );
+                              }
+                            },
                           );
                         },
                       ),

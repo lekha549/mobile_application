@@ -4,6 +4,9 @@ import '../core/utils/date_utils.dart';
 import '../models/supply_item.dart';
 import 'status_badge.dart';
 
+/// Actions available from a supply card quick menu.
+enum SupplyCardAction { edit, receive, use, move }
+
 /// Card representing one supply inventory record with status and stock bar.
 class SupplyItemCard extends StatelessWidget {
   const SupplyItemCard({
@@ -12,12 +15,14 @@ class SupplyItemCard extends StatelessWidget {
     required this.onTap,
     this.onDecrement,
     this.onIncrement,
+    this.onAction,
   });
 
   final SupplyItem item;
   final VoidCallback onTap;
   final VoidCallback? onDecrement;
   final VoidCallback? onIncrement;
+  final ValueChanged<SupplyCardAction>? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +161,51 @@ class SupplyItemCard extends StatelessWidget {
                             tooltip: 'Increase quantity',
                             onPressed: onIncrement,
                           ),
+                          if (onAction != null)
+                            PopupMenuButton<SupplyCardAction>(
+                              tooltip: 'Edit or adjust stock',
+                              icon: const Icon(Icons.more_vert, size: 20),
+                              onSelected: onAction,
+                              itemBuilder: (_) => [
+                                const PopupMenuItem(
+                                  value: SupplyCardAction.edit,
+                                  child: ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(Icons.edit_outlined),
+                                    title: Text('Edit record'),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: SupplyCardAction.receive,
+                                  child: ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(Icons.move_to_inbox_outlined),
+                                    title: Text('Receive stock'),
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: SupplyCardAction.use,
+                                  enabled: item.quantity > 0,
+                                  child: const ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(Icons.trending_down),
+                                    title: Text('Use stock'),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: SupplyCardAction.move,
+                                  child: ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(Icons.swap_horiz_outlined),
+                                    title: Text('Move supply'),
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                   ],

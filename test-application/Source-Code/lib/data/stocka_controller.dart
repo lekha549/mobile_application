@@ -647,7 +647,12 @@ class StockaController extends ChangeNotifier {
     return item;
   }
 
-  Future<void> updateItem(SupplyItem updated, {String? note}) async {
+  Future<void> updateItem(
+    SupplyItem updated, {
+    String? note,
+    LogActionType? actionOverride,
+    bool logChange = true,
+  }) async {
     final index = _items.indexWhere((i) => i.id == updated.id);
     if (index == -1) return;
 
@@ -668,17 +673,42 @@ class StockaController extends ChangeNotifier {
     nextItems[index] = normalized;
     _items = nextItems;
 
-    final delta = normalized.quantity - previous.quantity;
-    _prependLog(
-      item: normalized,
-      action: LogActionType.edited,
-      delta: delta,
-      note: note ??
-          (delta == 0
-              ? 'Updated item details.'
-              : 'Quantity updated from ${previous.quantity} to ${normalized.quantity} ${normalized.unit}.'),
-      timestamp: now,
-    );
+    if (logChange) {
+      final delta = normalized.quantity - previous.quantity;
+      final locationChanged =
+          previous.storage.trim().toLowerCase() !=
+                  normalized.storage.trim().toLowerCase() ||
+              previous.location.trim().toLowerCase() !=
+                  normalized.location.trim().toLowerCase();
+      final action = actionOverride ?? LogActionType.edited;
+      final trimmedNote = (note ?? '').trim();
+
+      String defaultNote;
+      if (action == LogActionType.received && delta > 0) {
+        defaultNote = 'Received +$delta ${normalized.unit}.';
+      } else if (action == LogActionType.used && delta < 0) {
+        defaultNote = 'Used ${delta.abs()} ${normalized.unit}.';
+      } else if (action == LogActionType.moved) {
+        defaultNote = 'Moved all ${normalized.quantity} ${normalized.unit}.';
+      } else if (delta != 0) {
+        defaultNote =
+            'Quantity updated from ${previous.quantity} to ${normalized.quantity} ${normalized.unit}.';
+      } else if (locationChanged) {
+        defaultNote = 'Updated storage/location details.';
+      } else {
+        defaultNote = 'Updated item details.';
+      }
+
+      _prependLog(
+        item: normalized,
+        action: action,
+        delta: delta,
+        note: trimmedNote.isEmpty ? defaultNote : trimmedNote,
+        fromLocation: locationChanged ? previous.fullLocationLabel : '',
+        toLocation: locationChanged ? normalized.fullLocationLabel : '',
+        timestamp: now,
+      );
+    }
     await _persistInventory();
     notifyListeners();
   }

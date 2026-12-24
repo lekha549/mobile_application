@@ -453,5 +453,50 @@ void main() {
       expect(controller.findItemById(source.id)!.quantity, 5);
       expect(controller.findItemById(destId)!.quantity, 7);
     });
+
+    test('updateItem respects actionOverride and records location changes',
+        () async {
+      final item = await controller.addItem(
+        name: 'Tarp Sheets',
+        category: SupplyCategory.tools,
+        quantity: 10,
+        unit: 'sheets',
+        minThreshold: 4,
+        storage: 'Bin 2',
+        location: 'Outdoor Shed',
+      );
+
+      await controller.updateItem(
+        item.copyWith(quantity: 14, notes: 'Restocked before storm'),
+        note: 'Donor pallet',
+        actionOverride: LogActionType.received,
+      );
+      expect(controller.findItemById(item.id)!.quantity, 14);
+      expect(controller.logs.first.action, LogActionType.received);
+      expect(controller.logs.first.delta, 4);
+      expect(controller.logs.first.note, 'Donor pallet');
+
+      await controller.updateItem(
+        controller.findItemById(item.id)!.copyWith(quantity: 11),
+        note: 'Roof patch team',
+        actionOverride: LogActionType.used,
+      );
+      expect(controller.findItemById(item.id)!.quantity, 11);
+      expect(controller.logs.first.action, LogActionType.used);
+      expect(controller.logs.first.delta, -3);
+
+      await controller.updateItem(
+        controller
+            .findItemById(item.id)!
+            .copyWith(storage: 'Shelf 1', location: 'Main Hall'),
+        note: 'Moved indoors',
+        actionOverride: LogActionType.moved,
+      );
+      expect(controller.findItemById(item.id)!.quantity, 11);
+      expect(controller.logs.first.action, LogActionType.moved);
+      expect(controller.logs.first.delta, 0);
+      expect(controller.logs.first.fromLocation, 'Bin 2 • Outdoor Shed');
+      expect(controller.logs.first.toLocation, 'Shelf 1 • Main Hall');
+    });
   });
 }

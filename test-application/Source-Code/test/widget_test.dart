@@ -496,4 +496,86 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('South Annex'), findsWidgets);
   });
+
+  testWidgets(
+      'edit supply form adjusts quantity for received, used, and moved modes',
+      (tester) async {
+    final controller = await createController();
+    await tester.pumpWidget(StockaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Inventory'));
+    await tester.pumpAndSettle();
+
+    final waterCard = find.text('Drinking Water (5L Jerrycans)');
+    await tester.scrollUntilVisible(
+      waterCard,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(waterCard);
+    await tester.pumpAndSettle();
+    await tester.tap(waterCard);
+    await tester.pumpAndSettle();
+
+    // Open Edit Supply -> Received +4 (28 -> 32)
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Supply'), findsOneWidget);
+    expect(find.text('Quantity Adjustment'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Received'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Quantity received (liters)'),
+      '4',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('New quantity: 28 + 4 = 32 liters'), findsOneWidget);
+    final saveBtn = find.text('Save Changes');
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('32'), findsOneWidget);
+
+    // Open Edit Supply -> Used -5 (32 -> 27)
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Used'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Quantity used (liters)'),
+      '5',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('New quantity: 32 − 5 = 27 liters'), findsOneWidget);
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('27'), findsOneWidget);
+
+    // Open Edit Supply -> Moved all to East Annex (quantity stays 27)
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Moved'));
+    await tester.pumpAndSettle();
+    final locationField = find.widgetWithText(
+      TextFormField,
+      'Destination location',
+    );
+    await tester.ensureVisible(locationField);
+    await tester.enterText(locationField, 'East Annex');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('27'), findsOneWidget);
+    expect(find.textContaining('East Annex'), findsWidgets);
+    expect(
+      controller.findItemById('item-water-01')!.location,
+      'East Annex',
+    );
+  });
 }
